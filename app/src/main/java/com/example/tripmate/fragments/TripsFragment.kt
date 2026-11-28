@@ -11,10 +11,14 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.tripmate.MainActivity
 import com.example.tripmate.R
-import com.example.tripmate.data.TripDraft
-import com.example.tripmate.data.TripDraftStore
+import com.example.tripmate.data.TripRecord
+import com.example.tripmate.data.TripRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -22,85 +26,113 @@ import java.util.Locale
 
 class TripsFragment : Fragment(R.layout.fragment_trips) {
 
+    private val repository = TripRepository()
+
     private var selectedFilter = "All trips"
     private var searchText = ""
 
     private data class TripCardItem(
-        val trip: TripDraft,
+        val trip: TripRecord,
         val card: LinearLayout
     )
 
     private val dynamicTripCards = mutableListOf<TripCardItem>()
 
-    private val dateFormat =
+    private val databaseDateFormat =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+
+    private val displayDateFormat =
         SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+
+    private var isLoading = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val searchInput = view.findViewById<EditText>(R.id.etSearchTrips)
 
-        val allTrips = view.findViewById<TextView>(R.id.filterAll)
-        val upcoming = view.findViewById<TextView>(R.id.filterUpcoming)
-        val completed = view.findViewById<TextView>(R.id.filterCompleted)
-
-        // Existing Japan Trip Details navigation
         view.findViewById<View>(R.id.btnTripDetails).setOnClickListener {
             (activity as? MainActivity)?.openTripDetails()
         }
 
-        // Open Create Trip form
         view.findViewById<View>(R.id.btnCreateTrip).setOnClickListener {
             (activity as? MainActivity)?.openCreateTrip()
         }
 
-        // Display saved trips
-        displaySavedTrips(view)
-
-        // Search trips
         searchInput.addTextChangedListener(object : TextWatcher {
-
             override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
+                s: CharSequence?, start: Int, count: Int, after: Int
+            ) {}
 
             override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
+                s: CharSequence?, start: Int, before: Int, count: Int
             ) {
                 searchText = s?.toString()?.trim()?.lowercase() ?: ""
                 updateTripVisibility(view)
             }
 
-            override fun afterTextChanged(s: Editable?) {
-            }
+            override fun afterTextChanged(s: Editable?) {}
         })
 
-        // Filter buttons
-        allTrips.setOnClickListener {
+        view.findViewById<TextView>(R.id.filterAll).setOnClickListener {
             selectFilter("All trips", view)
         }
 
-        upcoming.setOnClickListener {
+        view.findViewById<TextView>(R.id.filterUpcoming).setOnClickListener {
             selectFilter("Upcoming", view)
         }
 
-        completed.setOnClickListener {
+        view.findViewById<TextView>(R.id.filterCompleted).setOnClickListener {
             selectFilter("Completed", view)
         }
 
         updateFilterAppearance(view)
-        updateTripVisibility(view)
+        loadTrips(view)
     }
 
-    private fun displaySavedTrips(view: View) {
+    override fun onResume() {
+        super.onResume()
+        view?.let { loadTrips(it) }
+    }
 
+    private fun loadTrips(view: View) {
+        if (isLoading) return
+
+        isLoading = true
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val trips = withContext(Dispatchers.IO) {
+                    repository.getMyTrips()
+                }
+
+                if (!isAdded) return@launch
+
+                displaySavedTrips(view, trips)
+
+            } catch (e: Exception) {
+                if (!isAdded) return@launch
+
+                Toast.makeText(
+                    requireContext(),
+                    e.message ?: "Unable to load your trips.",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                displaySavedTrips(view, emptyList())
+
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    private fun displaySavedTrips(
+        view: View,
+        trips: List<TripRecord>
+    ) {
         val japanTripCard =
             view.findViewById<LinearLayout>(R.id.japanTripCard)
 
@@ -109,19 +141,22 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
         if (cardParent == null) {
             Toast.makeText(
                 requireContext(),
-                "Unable to display new trips. Please check the trip card layout.",
+                "Unable to display trips. Please check the trip card layout.",
                 Toast.LENGTH_LONG
             ).show()
             return
         }
 
+        // Remove cards from the previous database load.
+        dynamicTripCards.forEach { item ->
+            cardParent.removeView(item.card)
+        }
         dynamicTripCards.clear()
 
-        // Insert new trips immediately after the Japan card
+        // Keep the original Japan demo card.
         var insertPosition = cardParent.indexOfChild(japanTripCard) + 1
 
-        TripDraftStore.trips.forEach { trip ->
-
+        trips.forEach { trip ->
             val card = createTripCard(trip)
 
             val layoutParams = if (cardParent is LinearLayout) {
@@ -140,17 +175,18 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
 
             cardParent.addView(card, insertPosition, layoutParams)
 
-            dynamicTripCards.add(
-                TripCardItem(trip, card)
-            )
-
+            dynamicTripCards.add(TripCardItem(trip, card))
             insertPosition++
         }
+
+        updateTripVisibility(view)
     }
 
-    private fun createTripCard(trip: TripDraft): LinearLayout {
-
+    private fun createTripCard(trip: TripRecord): LinearLayout {
         val context = requireContext()
+
+        val startDate = formatDate(trip.startDate)
+        val endDate = formatDate(trip.endDate)
 
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -163,8 +199,6 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
             )
 
             setBackgroundResource(R.drawable.bg_card_lavender)
-
-            // Make the complete card clickable
             isClickable = true
             isFocusable = true
 
@@ -173,26 +207,18 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
             }
         }
 
-        val status = if (isCompleted(trip)) {
-            "COMPLETED"
-        } else {
-            "UPCOMING"
-        }
-
         val statusText = TextView(context).apply {
-            text = status
+            text = if (isCompleted(trip.endDate)) {
+                "COMPLETED"
+            } else {
+                "UPCOMING"
+            }
             textSize = 10f
             setTypeface(null, android.graphics.Typeface.BOLD)
-
             setTextColor(
-                ContextCompat.getColor(
-                    context,
-                    R.color.tripmate_teal
-                )
+                ContextCompat.getColor(context, R.color.tripmate_teal)
             )
-
             setBackgroundResource(R.drawable.bg_icon_circle)
-
             setPadding(
                 dpToPx(12),
                 dpToPx(5),
@@ -202,7 +228,7 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
         }
 
         val tripName = TextView(context).apply {
-            text = trip.name
+            text = trip.tripName
             textSize = 21f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(0xFF245B55.toInt())
@@ -217,7 +243,7 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
         }
 
         val dates = TextView(context).apply {
-            text = "${trip.startDate} - ${trip.endDate}"
+            text = "$startDate - $endDate"
             textSize = 12f
             setTextColor(0xFF858292.toInt())
             setPadding(0, dpToPx(7), 0, 0)
@@ -229,7 +255,6 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
                     Locale("en", "MY")
                 ).format(trip.budget)
             }"
-
             textSize = 13f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(0xFF245B55.toInt())
@@ -252,7 +277,6 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
     }
 
     private fun updateFilterAppearance(view: View) {
-
         val filters = listOf(
             R.id.filterAll to "All trips",
             R.id.filterUpcoming to "Upcoming",
@@ -260,7 +284,6 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
         )
 
         filters.forEach { (id, label) ->
-
             val filterView = view.findViewById<TextView>(id)
             val isSelected = selectedFilter == label
 
@@ -283,7 +306,6 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
     }
 
     private fun updateTripVisibility(view: View) {
-
         val japanTripCard =
             view.findViewById<LinearLayout>(R.id.japanTripCard)
 
@@ -291,15 +313,13 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
             view.findViewById<LinearLayout>(R.id.emptyTripsState)
 
         val japanSearchContent = """
-        japan adventure tokyo osaka mount fuji kyoto nara
-        8 days 7 nights 11 18 december dec 2026
-        11–18 dec 2026
-    """.lowercase()
+            japan adventure tokyo osaka mount fuji kyoto nara
+            8 days 7 nights 11 18 december dec 2026
+        """.lowercase()
 
         val japanMatchesSearch =
             japanSearchContent.contains(searchText)
 
-        // Determine Japan trip status using its actual end date
         val japanCompleted = isJapanTripCompleted()
 
         val japanMatchesFilter = when (selectedFilter) {
@@ -308,35 +328,28 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
             else -> true
         }
 
-        val showJapanTrip =
-            japanMatchesSearch && japanMatchesFilter
-        // Update Japan card status label
+        val showJapanTrip = japanMatchesSearch && japanMatchesFilter
+
         view.findViewById<TextView>(R.id.tvJapanTripStatus).text =
             if (japanCompleted) "COMPLETED" else "UPCOMING"
 
-        japanTripCard.visibility = if (showJapanTrip) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        japanTripCard.visibility =
+            if (showJapanTrip) View.VISIBLE else View.GONE
 
         var visibleTripCount = if (showJapanTrip) 1 else 0
 
-        // Update newly created trip cards
         dynamicTripCards.forEach { item ->
-
             val trip = item.trip
 
             val searchableText = """
-                ${trip.name}
+                ${trip.tripName}
                 ${trip.destination}
-                ${trip.startDate}
-                ${trip.endDate}
+                ${formatDate(trip.startDate)}
+                ${formatDate(trip.endDate)}
             """.lowercase()
 
             val matchesSearch = searchableText.contains(searchText)
-
-            val completed = isCompleted(trip)
+            val completed = isCompleted(trip.endDate)
 
             val matchesFilter = when (selectedFilter) {
                 "Upcoming" -> !completed
@@ -346,29 +359,30 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
 
             val shouldShow = matchesSearch && matchesFilter
 
-            item.card.visibility = if (shouldShow) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+            item.card.visibility =
+                if (shouldShow) View.VISIBLE else View.GONE
 
-            if (shouldShow) {
-                visibleTripCount++
-            }
+            if (shouldShow) visibleTripCount++
         }
 
-        // Show empty state only when no trips match
-        emptyState.visibility = if (visibleTripCount == 0) {
-            View.VISIBLE
-        } else {
-            View.GONE
+        emptyState.visibility =
+            if (visibleTripCount == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun formatDate(dateText: String): String {
+        return try {
+            val date = databaseDateFormat.parse(dateText)
+                ?: return dateText
+            displayDateFormat.format(date)
+        } catch (e: Exception) {
+            dateText
         }
     }
 
-    private fun isCompleted(trip: TripDraft): Boolean {
-
+    private fun isCompleted(endDateText: String): Boolean {
         return try {
-            val endDate = dateFormat.parse(trip.endDate) ?: return false
+            val endDate = databaseDateFormat.parse(endDateText)
+                ?: return false
 
             val today = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, 0)
@@ -378,29 +392,13 @@ class TripsFragment : Fragment(R.layout.fragment_trips) {
             }
 
             endDate.before(today.time)
-
         } catch (e: Exception) {
             false
         }
     }
+
     private fun isJapanTripCompleted(): Boolean {
-
-        return try {
-            val japanEndDate =
-                dateFormat.parse("18 Dec 2026") ?: return false
-
-            val today = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 0)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }
-
-            japanEndDate.before(today.time)
-
-        } catch (e: Exception) {
-            false
-        }
+        return isCompleted("2026-12-18")
     }
 
     private fun dpToPx(dp: Int): Int {

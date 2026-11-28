@@ -5,10 +5,14 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.tripmate.MainActivity
 import com.example.tripmate.R
-import com.example.tripmate.data.TripDraft
-import com.example.tripmate.data.TripDraftStore
+import com.example.tripmate.data.TripRecord
+import com.example.tripmate.data.TripRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -17,84 +21,106 @@ import java.util.Locale
 class CreatedTripDetailsFragment :
     Fragment(R.layout.fragment_create_trip_details) {
 
-    private val dateFormat =
+    private val repository = TripRepository()
+
+    private val databaseDateFormat =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+
+    private val displayDateFormat =
         SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Back button at the top
         view.findViewById<View>(R.id.btnBackToTripsCreated)
             .setOnClickListener {
                 (activity as? MainActivity)?.openTrips()
             }
 
-        // Back button at the bottom
         view.findViewById<View>(R.id.btnBackToTripsCreatedBottom)
             .setOnClickListener {
                 (activity as? MainActivity)?.openTrips()
             }
 
-        // Retrieve the selected trip ID
         val tripId = arguments?.getString(ARG_TRIP_ID)
 
-        // Find the corresponding trip in the temporary store
-        val trip = tripId?.let { id ->
-            TripDraftStore.trips.find { it.id == id }
-        }
-
-        // Handle missing or invalid trip information
-        if (trip == null) {
+        if (tripId.isNullOrBlank()) {
             Toast.makeText(
                 requireContext(),
-                "Trip information could not be found.",
+                "Trip ID is missing.",
                 Toast.LENGTH_LONG
             ).show()
 
             (activity as? MainActivity)?.openTrips()
             return
         }
-        // Open the Create Trip form in edit mode
-        view.findViewById<View>(R.id.btnEditCreatedTrip)
-            .setOnClickListener {
-                (activity as? MainActivity)?.openCreateTrip(trip.id)
+
+        loadTripDetails(view, tripId)
+    }
+
+    private fun loadTripDetails(view: View, tripId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val trip = withContext(Dispatchers.IO) {
+                    repository.getTripById(tripId)
+                }
+
+                if (!isAdded) return@launch
+
+                view.findViewById<View>(R.id.btnEditCreatedTrip)
+                    .setOnClickListener {
+                        (activity as? MainActivity)
+                            ?.openCreateTrip(trip.id)
+                    }
+
+                displayTripDetails(view, trip)
+
+            } catch (e: Exception) {
+                if (!isAdded) return@launch
+
+                Toast.makeText(
+                    requireContext(),
+                    e.message ?: "Unable to load trip information.",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                (activity as? MainActivity)?.openTrips()
             }
-        // Display the selected trip
-        displayTripDetails(view, trip)
+        }
     }
 
     private fun displayTripDetails(
         view: View,
-        trip: TripDraft
+        trip: TripRecord
     ) {
+        val startDate = formatDate(trip.startDate)
+        val endDate = formatDate(trip.endDate)
 
-        // Format the budget
         val formattedBudget =
             NumberFormat.getCurrencyInstance(
                 Locale("en", "MY")
             ).format(trip.budget)
 
-        // Calculate trip duration
         val duration = calculateDuration(
             trip.startDate,
             trip.endDate
         )
 
-        // Calculate trip status
         val status = if (isCompleted(trip.endDate)) {
             "COMPLETED"
         } else {
             "UPCOMING"
         }
 
-        // Main trip overview
         view.findViewById<TextView>(
             R.id.tvCreatedTripStatus
         ).text = status
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripName
-        ).text = trip.name
+        ).text = trip.tripName
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripDestination
@@ -102,7 +128,7 @@ class CreatedTripDetailsFragment :
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripDates
-        ).text = "${trip.startDate} - ${trip.endDate}"
+        ).text = "$startDate - $endDate"
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripDuration
@@ -112,10 +138,9 @@ class CreatedTripDetailsFragment :
             R.id.tvCreatedTripBudget
         ).text = formattedBudget
 
-        // Detailed trip information
         view.findViewById<TextView>(
             R.id.tvCreatedTripNameInfo
-        ).text = trip.name
+        ).text = trip.tripName
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripDestinationInfo
@@ -123,28 +148,37 @@ class CreatedTripDetailsFragment :
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripStartDate
-        ).text = trip.startDate
+        ).text = startDate
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripEndDate
-        ).text = trip.endDate
+        ).text = endDate
 
         view.findViewById<TextView>(
             R.id.tvCreatedTripBudgetInfo
         ).text = formattedBudget
     }
 
+    private fun formatDate(dateText: String): String {
+        return try {
+            val date = databaseDateFormat.parse(dateText)
+                ?: return dateText
+
+            displayDateFormat.format(date)
+        } catch (e: Exception) {
+            dateText
+        }
+    }
+
     private fun calculateDuration(
         startDateText: String,
         endDateText: String
     ): String {
-
         return try {
-
-            val startDate = dateFormat.parse(startDateText)
+            val startDate = databaseDateFormat.parse(startDateText)
                 ?: return "Unavailable"
 
-            val endDate = dateFormat.parse(endDateText)
+            val endDate = databaseDateFormat.parse(endDateText)
                 ?: return "Unavailable"
 
             val startCalendar = Calendar.getInstance().apply {
@@ -167,7 +201,6 @@ class CreatedTripDetailsFragment :
                 return "Unavailable"
             }
 
-            // Count both the departure and return dates
             var days = 1
 
             while (startCalendar.before(endCalendar)) {
@@ -176,7 +209,6 @@ class CreatedTripDetailsFragment :
             }
 
             val nights = days - 1
-
             "$days days · $nights nights"
 
         } catch (e: Exception) {
@@ -185,10 +217,8 @@ class CreatedTripDetailsFragment :
     }
 
     private fun isCompleted(endDateText: String): Boolean {
-
         return try {
-
-            val endDate = dateFormat.parse(endDateText)
+            val endDate = databaseDateFormat.parse(endDateText)
                 ?: return false
 
             val today = Calendar.getInstance().apply {
@@ -199,24 +229,19 @@ class CreatedTripDetailsFragment :
             }
 
             endDate.before(today.time)
-
         } catch (e: Exception) {
             false
         }
     }
 
     companion object {
-
         private const val ARG_TRIP_ID = "trip_id"
 
         fun newInstance(tripId: String): CreatedTripDetailsFragment {
-
             return CreatedTripDetailsFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_TRIP_ID, tripId)
-
                 }
-
             }
         }
     }

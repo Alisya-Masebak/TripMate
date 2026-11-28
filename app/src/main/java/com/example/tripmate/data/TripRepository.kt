@@ -82,7 +82,9 @@ class TripRepository {
 
         return supabase
             .from("trips")
-            .insert(newTrip)
+            .insert(newTrip) {
+                select()
+            }
             .decodeSingle<TripRecord>()
     }
 
