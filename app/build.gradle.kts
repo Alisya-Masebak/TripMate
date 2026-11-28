@@ -85,6 +85,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.coil)
 
     // Supabase BOM and modules
     implementation(platform(libs.supabase.bom))

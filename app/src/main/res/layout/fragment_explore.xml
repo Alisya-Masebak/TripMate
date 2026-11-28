@@ -4,35 +4,40 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F3EFFA"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp">
 
+        <!-- Screen heading -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Explore"
             android:textColor="#245B55"
             android:textSize="25sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Find your next favourite destination."
+            android:layout_marginTop="5dp"
+            android:text="Find places worth remembering."
             android:textColor="#858092"
-            android:textSize="14sp"/>
+            android:textSize="14sp" />
 
         <!-- Search -->
         <EditText
             android:id="@+id/etSearchDestinations"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="48dp"
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_search_field"
             android:hint="Search destinations..."
@@ -42,28 +47,19 @@
             android:singleLine="true"
             android:textColor="#245B55"
             android:textColorHint="#858092"
-            android:textSize="14sp"/>
+            android:textSize="14sp" />
 
-        <!-- Banner -->
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="145dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_image_rounded"
-            android:contentDescription="Travel inspiration"
-            android:scaleType="centerCrop"
-            android:src="@drawable/home_travel_banner"/>
-
+        <!-- Category heading -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="25dp"
-            android:text="Discover places"
+            android:text="Browse by category"
             android:textColor="#245B55"
-            android:textSize="19sp"
-            android:textStyle="bold"/>
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-        <!-- Categories -->
+        <!-- Category filters -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -86,7 +82,7 @@
                     android:text="All"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/categoryNature"
@@ -99,7 +95,7 @@
                     android:paddingEnd="19dp"
                     android:text="Nature"
                     android:textColor="#245B55"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/categoryCulture"
@@ -112,7 +108,7 @@
                     android:paddingEnd="19dp"
                     android:text="Culture"
                     android:textColor="#245B55"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/categoryCity"
@@ -125,237 +121,51 @@
                     android:paddingEnd="19dp"
                     android:text="City"
                     android:textColor="#245B55"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
 
             </LinearLayout>
         </HorizontalScrollView>
 
-        <!-- Destination cards -->
+        <!-- Popular destinations heading -->
         <LinearLayout
-            android:id="@+id/destinationList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:orientation="vertical">
+            android:layout_marginTop="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Kyoto -->
-            <LinearLayout
-                android:id="@+id/cardKyoto"
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_lavender"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Kyoto Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_kyoto"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Kyoto, Japan"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Temples, traditional streets and culture"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-            <!-- Osaka -->
-            <LinearLayout
-                android:id="@+id/cardOsaka"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_pink"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Osaka Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_osaka"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Osaka, Japan"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Street food, shopping and nightlife"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-            <!-- Tokyo -->
-            <LinearLayout
-                android:id="@+id/cardTokyo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_blue"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Tokyo Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_tokyo"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Tokyo, Japan"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Modern city life and iconic attractions"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-            <!-- Nara -->
-            <LinearLayout
-                android:id="@+id/cardNara"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_sage"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Nara Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_nara"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Nara, Japan"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Nature, peaceful parks and friendly deer"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-            <!-- Mount Fuji -->
-            <LinearLayout
-                android:id="@+id/cardMountFuji"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_blue"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Mount Fuji Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_mount_fuji"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Mount Fuji, Japan"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Mountain scenery and outdoor adventures"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-            <!-- Fushimi Inari -->
-            <LinearLayout
-                android:id="@+id/cardFushimi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card_peach"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="165dp"
-                    android:contentDescription="Fushimi Inari Japan"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/destination_fushimi_inari"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Fushimi Inari, Kyoto"
-                    android:textColor="#245B55"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Iconic shrine and beautiful red torii gates"
-                    android:textColor="#858092"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
+                android:layout_weight="1"
+                android:text="Popular destinations"
+                android:textColor="#245B55"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
+        <!-- Dynamic destination cards will be added here -->
+        <GridLayout
+            android:id="@+id/destinationGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:alignmentMode="alignMargins"
+            android:columnCount="2"
+            android:orientation="horizontal"
+            android:useDefaultMargins="false" />
+
+        <!-- Loading state -->
+        <ProgressBar
+            android:id="@+id/progressExplore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="28dp"
+            android:visibility="gone" />
+
+        <!-- Empty state -->
         <TextView
             android:id="@+id/tvNoDestinations"
             android:layout_width="match_parent"
@@ -365,7 +175,19 @@
             android:text="No destinations found."
             android:textColor="#858092"
             android:textSize="14sp"
-            android:visibility="gone"/>
+            android:visibility="gone" />
+
+        <!-- Error state -->
+        <TextView
+            android:id="@+id/tvExploreError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="20dp"
+            android:text="Unable to load destinations. Please try again."
+            android:textColor="#B54747"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
     </LinearLayout>
 

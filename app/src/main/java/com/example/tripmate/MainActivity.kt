@@ -17,6 +17,7 @@ import com.example.tripmate.fragments.HomeFragment
 import com.example.tripmate.fragments.ProfileFragment
 import com.example.tripmate.fragments.TripDetailsFragment
 import com.example.tripmate.fragments.TripsFragment
+import com.example.tripmate.fragments.DestinationDetailsFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -81,6 +82,18 @@ class MainActivity : AppCompatActivity() {
     // Open My Trips screen
     fun openTrips() {
         navigateTo(TripsFragment(), R.id.navTrips)
+    }
+    // Return to Explore
+    fun openExplore() {
+        navigateTo(ExploreFragment(), R.id.navExplore)
+    }
+
+    // Open a selected destination
+    fun openDestinationDetails(destinationId: String) {
+        navigateTo(
+            DestinationDetailsFragment.newInstance(destinationId),
+            R.id.navExplore
+        )
     }
 
     // Open Create Trip form
