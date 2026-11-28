@@ -159,7 +159,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         // Account navigation.
         findViewById<LinearLayout>(R.id.navAdminAccount)
             .setOnClickListener {
-                showAdminAccountOptions()
+                openAdminProfile()
             }
     }
     private fun openManageDestinations() {
@@ -167,6 +167,15 @@ class AdminDashboardActivity : AppCompatActivity() {
         val intent = Intent(
             this,
             ManageDestinationsActivity::class.java
+        )
+
+        startActivity(intent)
+    }
+
+    private fun openAdminProfile() {
+        val intent = Intent(
+            this,
+            AdminProfileActivity::class.java
         )
 
         startActivity(intent)

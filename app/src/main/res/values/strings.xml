@@ -180,5 +180,8 @@
     <string name="destination_delete_success_image_warning">
     Destination deleted, but its image could not be removed from Storage.
 </string>
+    <string name="admin_profile_description">Your administrator role is assigned to your account. Only authorised administrators can create, edit or delete destinations.</string>
+    <string name="logout">Log out</string>
+
 
 </resources>

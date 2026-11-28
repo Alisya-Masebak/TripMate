@@ -824,8 +824,16 @@ class ManageDestinationsActivity : AppCompatActivity() {
 
         findViewById<LinearLayout>(R.id.navManageAccount)
             .setOnClickListener {
-                showAccountOptions()
+                openAdminProfile()
             }
+    }
+    private fun openAdminProfile() {
+        val intent = Intent(
+            this,
+            AdminProfileActivity::class.java
+        )
+
+        startActivity(intent)
     }
 
     private fun setupButtons() {

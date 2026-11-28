@@ -44,6 +44,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Admin Profile screen -->
+        <activity
+            android:name=".activities.AdminProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".activities.AddDestinationActivity"
             android:exported="false"
