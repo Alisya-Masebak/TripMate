@@ -127,43 +127,6 @@ class DestinationRepository {
     }
 
     // --------------------------------------------------
-// GET ACTIVE DESTINATIONS FOR CUSTOMER EXPLORE
-// --------------------------------------------------
-
-    suspend fun getActiveDestinations(): List<DestinationRecord> {
-
-        return supabase
-            .from("destinations")
-            .select(
-                columns = Columns.raw(
-                    """
-                id,
-                name,
-                country,
-                description,
-                category,
-                image_url,
-                latitude,
-                longitude,
-                is_active,
-                created_at,
-                updated_at
-                """.trimIndent()
-                )
-            ) {
-                filter {
-                    eq("is_active", true)
-                }
-
-                order(
-                    column = "name",
-                    order = Order.ASCENDING
-                )
-            }
-            .decodeList<DestinationRecord>()
-    }
-
-    // --------------------------------------------------
     // GET ONE DESTINATION
     // --------------------------------------------------
 
