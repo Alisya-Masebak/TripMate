@@ -69,38 +69,27 @@ class RegisterActivity : AppCompatActivity() {
             val fullName = etFullName.text.toString().trim()
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString()
-            val confirmPassword =
-                etConfirmPassword.text.toString()
+            val confirmPassword = etConfirmPassword.text.toString()
 
             when {
-
                 fullName.isEmpty() -> {
-
-                    etFullName.error =
-                        "Please enter your full name"
+                    etFullName.error = "Please enter your full name"
                 }
 
                 email.isEmpty() ||
-                        !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
-
-                    etEmail.error =
-                        "Please enter a valid email address"
+                    !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
+                    etEmail.error = "Please enter a valid email address"
                 }
 
                 password.length < 8 -> {
-
-                    etPassword.error =
-                        "Password must be at least 8 characters"
+                    etPassword.error = "Password must be at least 8 characters"
                 }
 
                 confirmPassword != password -> {
-
-                    etConfirmPassword.error =
-                        "Passwords do not match"
+                    etConfirmPassword.error = "Passwords do not match"
                 }
 
                 !cbTerms.isChecked -> {
-
                     Toast.makeText(
                         this,
                         "Please agree to the Terms of Service and Privacy Policy",
@@ -109,61 +98,50 @@ class RegisterActivity : AppCompatActivity() {
                 }
 
                 else -> {
-
                     btnCreateAccount.isEnabled = false
                     btnCreateAccount.text = "Creating account..."
 
                     activityScope.launch {
-
                         try {
+                            val result = authRepository.register(
+                                fullName = fullName,
+                                email = email,
+                                password = password
+                            )
 
-                            when (
-                                val result = authRepository.register(
-                                    fullName = fullName,
-                                    email = email,
-                                    password = password
-                                )
-                            ) {
-
-                                is RegistrationResult.EmailConfirmationRequired -> {
-
-                                    Toast.makeText(
-                                        this@RegisterActivity,
-                                        "Account created. Please check your email to confirm your account, then sign in.",
-                                        Toast.LENGTH_LONG
-                                    ).show()
-
-                                    startActivity(
-                                        Intent(
-                                            this@RegisterActivity,
-                                            LoginActivity::class.java
-                                        ).apply {
-                                            flags =
-                                                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                                                        Intent.FLAG_ACTIVITY_SINGLE_TOP
-                                        }
-                                    )
-
-                                    finish()
+                            // With email confirmation disabled, Supabase may
+                            // sign the new user in immediately. Sign out so
+                            // registration always returns to the Login screen.
+                            val successMessage = when (result) {
+                                is RegistrationResult.SignedIn -> {
+                                    authRepository.signOut()
+                                    "Account created successfully. Please sign in."
                                 }
 
-                                is RegistrationResult.SignedIn -> {
-
-                                    Toast.makeText(
-                                        this@RegisterActivity,
-                                        "Account created successfully",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-
-                                    AuthNavigation.openDashboard(
-                                        this@RegisterActivity,
-                                        result.profile
-                                    )
+                                is RegistrationResult.EmailConfirmationRequired -> {
+                                    "Account created. Please confirm your email, then sign in."
                                 }
                             }
 
-                        } catch (e: Exception) {
+                            Toast.makeText(
+                                this@RegisterActivity,
+                                successMessage,
+                                Toast.LENGTH_LONG
+                            ).show()
 
+                            startActivity(
+                                Intent(
+                                    this@RegisterActivity,
+                                    LoginActivity::class.java
+                                ).apply {
+                                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                }
+                            )
+
+                            finish()
+
+                        } catch (e: Exception) {
                             Toast.makeText(
                                 this@RegisterActivity,
                                 e.message ?: "Registration failed. Please try again.",
@@ -171,7 +149,6 @@ class RegisterActivity : AppCompatActivity() {
                             ).show()
 
                         } finally {
-
                             if (!isFinishing && !isDestroyed) {
                                 btnCreateAccount.isEnabled = true
                                 btnCreateAccount.text = "Create Account"
@@ -185,18 +162,15 @@ class RegisterActivity : AppCompatActivity() {
         // Navigate back to Login.
         findViewById<TextView>(R.id.tvSignIn)
             .setOnClickListener {
-
                 startActivity(
                     Intent(this, LoginActivity::class.java)
                 )
-
                 finish()
             }
 
         // Social registration is not configured yet.
         findViewById<LinearLayout>(R.id.btnGoogleRegister)
             .setOnClickListener {
-
                 Toast.makeText(
                     this,
                     "Google registration is not configured yet.",
@@ -206,7 +180,6 @@ class RegisterActivity : AppCompatActivity() {
 
         findViewById<LinearLayout>(R.id.btnFacebookRegister)
             .setOnClickListener {
-
                 Toast.makeText(
                     this,
                     "Facebook registration is not configured yet.",

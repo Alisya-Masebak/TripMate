@@ -1,365 +1,288 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F3EFFA"
-    android:fillViewport="true"
-    android:clipToPadding="false">
+    android:orientation="vertical">
 
+    <!-- Figma-style app bar: back, title and edit action. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="30dp">
+        android:layout_height="72dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
-        <!-- Back button -->
         <TextView
             android:id="@+id/btnBackToTripsCreated"
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:gravity="center_vertical"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:clickable="true"
+            android:contentDescription="Back to My Trips"
             android:focusable="true"
-            android:text="←  Back to My Trips"
+            android:gravity="center"
+            android:text="‹"
             android:textColor="#245B55"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <!-- Page heading -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Trip Details"
-            android:textColor="#245B55"
-            android:textSize="27sp"
-            android:textStyle="bold" />
+            android:textSize="34sp" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="Here is an overview of your planned journey."
-            android:textColor="#858092"
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:paddingStart="12dp"
+            android:text="Trip details"
+            android:textColor="#245B55"
+            android:textSize="21sp"
+            android:textStyle="bold" />
 
-        <!-- Main trip information card -->
-        <LinearLayout
+        <TextView
+            android:id="@+id/btnEditCreatedTrip"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="Edit trip"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="Edit"
+            android:textColor="#245B55"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/tripDetailsScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_card_lavender"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingStart="24dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="28dp"
+            android:visibility="gone">
 
-            <!-- Trip status -->
-            <TextView
-                android:id="@+id/tvCreatedTripStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_icon_circle"
-                android:paddingStart="13dp"
-                android:paddingEnd="13dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:text="UPCOMING"
-                android:textColor="#245B55"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-            <!-- Trip name -->
-            <TextView
-                android:id="@+id/tvCreatedTripName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Korea Trip"
-                android:textColor="#245B55"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <!-- Destination -->
-            <TextView
-                android:id="@+id/tvCreatedTripDestination"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:text="Korea"
-                android:textColor="#777184"
-                android:textSize="14sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:background="#D5CBE8" />
-
-            <!-- Travel dates -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="17dp"
-                android:text="TRAVEL DATES"
-                android:textColor="#777184"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripDates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:text="01 Jan 2027 - 07 Jan 2027"
-                android:textColor="#245B55"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="17dp"
-                android:background="#D5CBE8" />
-
-            <!-- Duration and budget -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="17dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <!-- Duration -->
+                <!-- Trip overview card. A cover image is intentionally omitted because
+                     the current trips table does not store a destination image URL. -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="@drawable/bg_tripmate_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
                     <TextView
+                        android:id="@+id/tvCreatedTripStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DURATION"
-                        android:textColor="#777184"
-                        android:textSize="10sp"
+                        android:background="@drawable/bg_tripmate_status"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:text="Upcoming"
+                        android:textColor="#245B55"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCreatedTripName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Trip name"
+                        android:textColor="#245B55"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCreatedTripDestination"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Destination"
+                        android:textColor="#626975"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvCreatedTripDates"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="12 Dec – 18 Dec 2026"
+                        android:textColor="#223838"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvCreatedTripDuration"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="6dp"
                         android:text="7 days · 6 nights"
-                        android:textColor="#245B55"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textColor="#626975"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Budget -->
+                <!-- Budget summary -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_tripmate_sage"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="TOTAL BUDGET"
-                        android:textColor="#777184"
-                        android:textSize="10sp"
+                        android:text="TOTAL TRIP BUDGET"
+                        android:textColor="#245B55"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvCreatedTripBudget"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
-                        android:text="RM2,500.00"
+                        android:text="RM 2,000.00"
+                        android:textColor="#245B55"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnViewTripExpenses"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_tripmate_button_secondary"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="View trip expenses"
                         android:textColor="#245B55"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- About this trip -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="About this trip"
+                    android:textColor="#223838"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCreatedTripAbout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Your saved travel plan. Add activities to build your daily itinerary."
+                    android:textColor="#626975"
+                    android:textSize="14sp" />
+
+                <!-- Expandable day-by-day itinerary -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Daily itinerary"
+                    android:textColor="#245B55"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Tap a day to expand its activities."
+                    android:textColor="#626975"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/itineraryDaysContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/btnAddTripActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_tripmate_button_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Add activity"
+                    android:textColor="#245B55"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <!-- Existing bottom return action retained for compatibility. -->
+                <TextView
+                    android:id="@+id/btnBackToTripsCreatedBottom"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="18dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Back to My Trips"
+                    android:textColor="#245B55"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- Existing detail fields retained as hidden compatibility views. -->
+                <LinearLayout
+                    android:layout_width="1dp"
+                    android:layout_height="1dp"
+                    android:visibility="gone"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/tvCreatedTripNameInfo" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/tvCreatedTripDestinationInfo" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/tvCreatedTripStartDate" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/tvCreatedTripEndDate" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/tvCreatedTripBudgetInfo" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+
             </LinearLayout>
+        </ScrollView>
 
-        </LinearLayout>
-
-        <!-- Trip information section -->
-        <TextView
-            android:layout_width="match_parent"
+        <ProgressBar
+            android:id="@+id/tripDetailsProgress"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:text="Trip Information"
-            android:textColor="#245B55"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center"
+            android:indeterminate="true" />
 
         <TextView
+            android:id="@+id/tripDetailsError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="Your saved trip information."
-            android:textColor="#858092"
-            android:textSize="13sp" />
-
-        <!-- Details card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="13dp"
-            android:background="@drawable/bg_card_sage"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <!-- Trip name -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Trip Name"
-                android:textColor="#777184"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripNameInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Korea Trip"
-                android:textColor="#245B55"
-                android:textSize="14sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#CEDDD3" />
-
-            <!-- Destination information -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Destination"
-                android:textColor="#777184"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripDestinationInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Korea"
-                android:textColor="#245B55"
-                android:textSize="14sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#CEDDD3" />
-
-            <!-- Start date -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Start Date"
-                android:textColor="#777184"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripStartDate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="01 Jan 2027"
-                android:textColor="#245B55"
-                android:textSize="14sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#CEDDD3" />
-
-            <!-- End date -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="End Date"
-                android:textColor="#777184"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripEndDate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="07 Jan 2027"
-                android:textColor="#245B55"
-                android:textSize="14sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#CEDDD3" />
-
-            <!-- Budget information -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Total Budget"
-                android:textColor="#777184"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCreatedTripBudgetInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="RM2,500.00"
-                android:textColor="#245B55"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-        <!-- Edit Trip button -->
-        <TextView
-            android:id="@+id/btnEditCreatedTrip"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="25dp"
-            android:background="@drawable/bg_button"
-            android:clickable="true"
-            android:focusable="true"
+            android:layout_gravity="center"
             android:gravity="center"
-            android:text="Edit Trip"
-            android:textColor="#FFFFFF"
+            android:padding="24dp"
+            android:textColor="#626975"
             android:textSize="14sp"
-            android:textStyle="bold" />
-        <!-- Back to trips button -->
-        <TextView
-            android:id="@+id/btnBackToTripsCreatedBottom"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="25dp"
-            android:background="@drawable/bg_button"
-            android:gravity="center"
-            android:text="Back to My Trips"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:visibility="gone" />
 
-    </LinearLayout>
-
-</ScrollView>
+    </FrameLayout>
+</LinearLayout>

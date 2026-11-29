@@ -30,9 +30,10 @@
 
             <!-- Greeting -->
             <TextView
+                android:id="@+id/tvHomeGreeting"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Hey, Allie"
+                android:text="Hey there"
                 android:textColor="#245B55"
                 android:textSize="27sp"
                 android:textStyle="bold"
@@ -177,8 +178,13 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/btnViewAllTrips"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="6dp"
                     android:text="View all"
                     android:textColor="#245B55"
                     android:textSize="12sp"
@@ -186,8 +192,9 @@
 
             </LinearLayout>
 
-            <!-- Japan Adventure Card -->
+            <!-- Dynamic Upcoming Trip Card -->
             <LinearLayout
+                android:id="@+id/cardUpcomingTrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -195,53 +202,163 @@
                 android:orientation="vertical"
                 android:padding="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_icon_circle"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="UPCOMING"
-                    android:textColor="#245B55"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
+                <!-- Loading -->
+                <LinearLayout
+                    android:id="@+id/layoutUpcomingTripLoading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="Japan Adventure"
-                    android:textColor="#245B55"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="18dp">
 
-                <TextView
+                    <ProgressBar
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:indeterminate="true"
+                        android:indeterminateTint="#245B55" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Loading your trips..."
+                        android:textColor="#858292"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Populated trip details -->
+                <LinearLayout
+                    android:id="@+id/layoutUpcomingTripContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="11–18 Dec 2026  ·  8 days  ·  3 cities"
-                    android:textColor="#858292"
-                    android:textSize="12sp" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                <TextView
+                    <TextView
+                        android:id="@+id/tvUpcomingTripStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_icon_circle"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="UPCOMING"
+                        android:textColor="#245B55"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvUpcomingTripName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Trip name"
+                        android:textColor="#245B55"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvUpcomingTripMeta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Trip dates and duration"
+                        android:textColor="#858292"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvUpcomingTripDestination"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="TRIP DESTINATION"
+                        android:textColor="#245B55"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnViewTrip"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
+                        android:backgroundTint="#245B55"
+                        android:text="View trip  →"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+                <!-- No upcoming trip -->
+                <LinearLayout
+                    android:id="@+id/layoutNoUpcomingTrip"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="JAPAN  ·  KYOTO  ·  OSAKA  ·  TOKYO"
-                    android:textColor="#245B55"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                <Button
-                    android:id="@+id/btnViewTrip"
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="No upcoming trips yet"
+                        android:textColor="#245B55"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Your next adventure will appear here once you create a trip."
+                        android:textColor="#858292"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btnCreateFirstTrip"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="#245B55"
+                        android:text="Create your first trip"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- Load error -->
+                <LinearLayout
+                    android:id="@+id/layoutUpcomingTripError"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="16dp"
-                    android:backgroundTint="#245B55"
-                    android:text="View trip  →"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Couldn't load your trips"
+                        android:textColor="#245B55"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Check your connection and try again."
+                        android:textColor="#858292"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btnRetryUpcomingTrip"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="#245B55"
+                        android:text="Try again"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -298,7 +415,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="Collect moments,not just places."
+                    android:text="Collect moments, not just places."
                     android:textColor="#245B55"
                     android:textSize="19sp"
                     android:textStyle="bold" />
