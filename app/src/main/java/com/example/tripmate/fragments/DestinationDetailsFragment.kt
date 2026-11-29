@@ -34,6 +34,7 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
     private val tripActivityRepository = TripActivityRepository()
 
     private var loadedDestination: DestinationRecord? = null
+    private var isSavingItinerary = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -52,7 +53,7 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
 
         val destinationId = arguments?.getString(ARG_DESTINATION_ID)
         if (destinationId.isNullOrBlank()) {
-            showError(view)
+            showError(view, "Destination information is missing.")
             return
         }
 
@@ -61,9 +62,15 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
 
     private fun loadDestination(view: View, destinationId: String) {
         val progress = view.findViewById<ProgressBar>(R.id.progressDestinationDetails)
+        val content = view.findViewById<View>(R.id.destinationDetailsContent)
+        val actions = view.findViewById<View>(R.id.destinationDetailsActions)
         val error = view.findViewById<TextView>(R.id.tvDestinationDetailsError)
-        progress.visibility = View.VISIBLE
+
+        loadedDestination = null
+        content.visibility = View.GONE
+        actions.visibility = View.GONE
         error.visibility = View.GONE
+        progress.visibility = View.VISIBLE
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -72,8 +79,9 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
                 }
 
                 if (!isAdded) return@launch
+
                 if (!destination.isActive) {
-                    showError(view)
+                    showError(view, "This destination is no longer available.")
                     return@launch
                 }
 
@@ -87,18 +95,16 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
                 view.findViewById<TextView>(R.id.tvDestinationLocation).text =
                     "${destination.name}, ${destination.country}"
 
-                val coordinates = formatCoordinates(
-                    destination.latitude,
-                    destination.longitude
-                )
-                view.findViewById<TextView>(R.id.tvDestinationCoordinates).text = coordinates
-                view.findViewById<View>(R.id.btnViewDestinationMap).isEnabled =
+                val hasCoordinates =
                     destination.latitude != null && destination.longitude != null
+                view.findViewById<TextView>(R.id.tvDestinationCoordinates).text =
+                    formatCoordinates(destination.latitude, destination.longitude)
+                view.findViewById<View>(R.id.btnViewDestinationMap).isEnabled = hasCoordinates
                 view.findViewById<TextView>(R.id.tvDestinationMapUnavailable).visibility =
-                    if (destination.latitude == null || destination.longitude == null) View.VISIBLE
-                    else View.GONE
+                    if (hasCoordinates) View.GONE else View.VISIBLE
 
                 val image = view.findViewById<ImageView>(R.id.ivDestinationDetails)
+                image.setImageDrawable(null)
                 destination.imageUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
                     image.load(imageUrl) {
                         crossfade(true)
@@ -106,8 +112,13 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
                         error(android.R.color.darker_gray)
                     }
                 }
+
+                content.visibility = View.VISIBLE
+                actions.visibility = View.VISIBLE
             } catch (_: Exception) {
-                if (isAdded) showError(view)
+                if (isAdded) {
+                    showError(view, "Unable to load destination details. Please try again.")
+                }
             } finally {
                 if (isAdded) progress.visibility = View.GONE
             }
@@ -131,29 +142,45 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
         val latitude = destination.latitude
         val longitude = destination.longitude
         if (latitude == null || longitude == null) {
-            Toast.makeText(requireContext(), "Map coordinates are unavailable for this destination.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                requireContext(),
+                "Map coordinates are unavailable for this destination.",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
-        val mapUri = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(destination.name)})")
+        val mapUri = Uri.parse(
+            "geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(destination.name)})"
+        )
         val mapIntent = Intent(Intent.ACTION_VIEW, mapUri)
         if (mapIntent.resolveActivity(requireContext().packageManager) != null) {
             startActivity(mapIntent)
         } else {
-            val webMap = Uri.parse("https://www.google.com/maps/search/?api=1&query=$latitude,$longitude")
+            val webMap = Uri.parse(
+                "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude"
+            )
             startActivity(Intent(Intent.ACTION_VIEW, webMap))
         }
     }
 
     private fun addDestinationToItinerary() {
+        if (isSavingItinerary) return
+
         val destination = loadedDestination ?: run {
-            Toast.makeText(requireContext(), "Destination details are still loading.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                requireContext(),
+                "Destination details are still loading.",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val trips = withContext(Dispatchers.IO) { tripRepository.getMyTrips() }
+                val trips = withContext(Dispatchers.IO) {
+                    tripRepository.getMyTrips()
+                }
                 if (!isAdded) return@launch
 
                 if (trips.isEmpty()) {
@@ -189,11 +216,23 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
     }
 
     private fun chooseItineraryDate(destination: DestinationRecord, trip: TripRecord) {
-        val start = try { LocalDate.parse(trip.startDate) } catch (_: Exception) { return }
-        val end = try { LocalDate.parse(trip.endDate) } catch (_: Exception) { return }
-        if (end.isBefore(start)) return
+        val start = try {
+            LocalDate.parse(trip.startDate)
+        } catch (_: Exception) {
+            Toast.makeText(requireContext(), "The trip start date is invalid.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val end = try {
+            LocalDate.parse(trip.endDate)
+        } catch (_: Exception) {
+            Toast.makeText(requireContext(), "The trip end date is invalid.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (end.isBefore(start)) {
+            Toast.makeText(requireContext(), "The trip date range is invalid.", Toast.LENGTH_LONG).show()
+            return
+        }
 
-        val initial = start
         val zone = ZoneId.systemDefault()
         val minMillis = start.atStartOfDay(zone).toInstant().toEpochMilli()
         val maxMillis = end.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -202,12 +241,14 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
             requireContext(),
             { _, year, month, day ->
                 val selectedDate = LocalDate.of(year, month + 1, day)
-                val dayNumber = (java.time.temporal.ChronoUnit.DAYS.between(start, selectedDate) + 1).toInt()
+                val dayNumber = (
+                    java.time.temporal.ChronoUnit.DAYS.between(start, selectedDate) + 1
+                ).toInt()
                 saveDestinationToTrip(destination, trip.id, dayNumber)
             },
-            initial.year,
-            initial.monthValue - 1,
-            initial.dayOfMonth
+            start.year,
+            start.monthValue - 1,
+            start.dayOfMonth
         )
         picker.datePicker.minDate = minMillis
         picker.datePicker.maxDate = maxMillis
@@ -215,7 +256,18 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
         picker.show()
     }
 
-    private fun saveDestinationToTrip(destination: DestinationRecord, tripId: String, dayNumber: Int) {
+    private fun saveDestinationToTrip(
+        destination: DestinationRecord,
+        tripId: String,
+        dayNumber: Int
+    ) {
+        if (isSavingItinerary) return
+        isSavingItinerary = true
+
+        val addButton = view?.findViewById<TextView>(R.id.btnAddDestinationToItinerary)
+        addButton?.isEnabled = false
+        addButton?.text = "Adding..."
+
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
@@ -230,22 +282,51 @@ class DestinationDetailsFragment : Fragment(R.layout.fragment_destination_detail
                     )
                 }
                 if (isAdded) {
-                    Toast.makeText(requireContext(), "Added to your itinerary.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Added to your itinerary.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             } catch (exception: Exception) {
                 if (isAdded) {
+                    val errorMessage = exception.message.orEmpty()
+                    val userMessage = if (
+                        errorMessage.contains("23505") ||
+                        errorMessage.contains("duplicate key", ignoreCase = true) ||
+                        errorMessage.contains("unique constraint", ignoreCase = true)
+                    ) {
+                        "This destination is already in your itinerary for this day. You can add it on a different day."
+                    } else {
+                        exception.message ?: "Unable to add this destination."
+                    }
                     Toast.makeText(
                         requireContext(),
-                        exception.message ?: "Unable to add this destination.",
+                        userMessage,
                         Toast.LENGTH_LONG
                     ).show()
+                }
+            } finally {
+                isSavingItinerary = false
+                if (isAdded) {
+                    view?.findViewById<TextView>(R.id.btnAddDestinationToItinerary)?.apply {
+                        isEnabled = true
+                        text = "Add to Itinerary"
+                    }
                 }
             }
         }
     }
 
-    private fun showError(view: View) {
-        view.findViewById<TextView>(R.id.tvDestinationDetailsError).visibility = View.VISIBLE
+    private fun showError(view: View, message: String) {
+        loadedDestination = null
+        view.findViewById<View>(R.id.destinationDetailsContent).visibility = View.GONE
+        view.findViewById<View>(R.id.destinationDetailsActions).visibility = View.GONE
+        view.findViewById<View>(R.id.btnViewDestinationMap).isEnabled = false
+        view.findViewById<TextView>(R.id.tvDestinationDetailsError).apply {
+            text = message
+            visibility = View.VISIBLE
+        }
     }
 
     companion object {

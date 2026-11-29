@@ -2,6 +2,7 @@ package com.example.tripmate.data
 
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,6 +31,11 @@ private data class NewTripActivityRecord(
     val imageUrl: String?
 )
 
+@Serializable
+private data class ExistingTripActivityRecord(
+    val id: String
+)
+
 class TripActivityRepository {
 
     private val supabase = SupabaseClient.client
@@ -54,7 +60,7 @@ class TripActivityRepository {
                 "Please sign in before adding itinerary activities."
             )
 
-        // Ensures the selected trip is owned by the current user.
+        // Confirm that the selected trip belongs to the current user.
         val trip = tripRepository.getTripById(tripId)
         val tripDays = java.time.temporal.ChronoUnit.DAYS.between(
             java.time.LocalDate.parse(trip.startDate),
@@ -63,6 +69,27 @@ class TripActivityRepository {
 
         require(dayNumber <= tripDays) {
             "The selected day is outside this trip's date range."
+        }
+
+        // Give the user a clear message before attempting the insert.
+        // The database unique index remains the final protection against
+        // two simultaneous requests creating the same itinerary entry.
+        val existingEntries = supabase
+            .from("trip_activities")
+            .select(columns = Columns.raw("id")) {
+                filter {
+                    eq("trip_id", tripId)
+                    eq("user_id", userId)
+                    eq("day_number", dayNumber)
+                    eq("destination_id", destinationId)
+                }
+            }
+            .decodeList<ExistingTripActivityRecord>()
+
+        if (existingEntries.isNotEmpty()) {
+            throw IllegalStateException(
+                "This destination has already been added to this trip for the selected day. You can add it on a different day."
+            )
         }
 
         val record = NewTripActivityRecord(

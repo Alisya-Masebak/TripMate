@@ -49,21 +49,15 @@
             android:fillViewport="false">
 
             <LinearLayout
+                android:id="@+id/destinationDetailsContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingStart="24dp"
-                android:paddingEnd="24dp"
                 android:paddingTop="12dp"
-                android:paddingBottom="24dp">
-
-                <ProgressBar
-                    android:id="@+id/progressDestinationDetails"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone" />
+                android:paddingEnd="24dp"
+                android:paddingBottom="24dp"
+                android:visibility="gone">
 
                 <ImageView
                     android:id="@+id/ivDestinationDetails"
@@ -184,30 +178,40 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvDestinationDetailsError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:gravity="center"
-                    android:text="Unable to load destination details."
-                    android:textColor="#B3261E"
-                    android:textSize="14sp"
-                    android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
+
+        <ProgressBar
+            android:id="@+id/progressDestinationDetails"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvDestinationDetailsError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="28dp"
+            android:text="Unable to load destination details. Please try again."
+            android:textColor="#B3261E"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </FrameLayout>
 
-    <!-- Fixed bottom action -->
+    <!-- Fixed bottom action; shown only after an active destination loads. -->
     <LinearLayout
+        android:id="@+id/destinationDetailsActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="24dp"
         android:paddingTop="10dp"
         android:paddingEnd="24dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="16dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/btnAddDestinationToItinerary"
