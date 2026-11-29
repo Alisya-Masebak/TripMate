@@ -17,7 +17,6 @@ import com.example.tripmate.fragments.ExpensesFragment
 import com.example.tripmate.fragments.ExploreFragment
 import com.example.tripmate.fragments.HomeFragment
 import com.example.tripmate.fragments.ProfileFragment
-import com.example.tripmate.fragments.TripDetailsFragment
 import com.example.tripmate.fragments.TripsFragment
 
 class MainActivity : AppCompatActivity() {
@@ -90,15 +89,17 @@ class MainActivity : AppCompatActivity() {
         navigateTo(CreateTripFragment.newInstance(tripId), R.id.navTrips)
     }
 
-    // No ID opens the existing Japan demonstration details screen.
-    // A supplied ID opens the saved trip details screen.
+    /** Opens only a real trip saved in Supabase. */
     fun openTripDetails(tripId: String? = null) {
-        val fragment: Fragment = if (tripId == null) {
-            TripDetailsFragment()
-        } else {
-            CreatedTripDetailsFragment.newInstance(tripId)
+        if (tripId.isNullOrBlank()) {
+            openTrips()
+            return
         }
-        navigateTo(fragment, R.id.navTrips)
+
+        navigateTo(
+            CreatedTripDetailsFragment.newInstance(tripId),
+            R.id.navTrips
+        )
     }
 
     private fun navigateTo(fragment: Fragment, selectedNavId: Int) {
