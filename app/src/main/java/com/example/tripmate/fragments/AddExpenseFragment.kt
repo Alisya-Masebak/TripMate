@@ -36,7 +36,8 @@ class AddExpenseFragment : Fragment(R.layout.fragment_add_expense) {
         "Other"
     )
 
-    private val displayDateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault())
+    private val displayDateFormatter =
+        DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault())
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -63,14 +64,21 @@ class AddExpenseFragment : Fragment(R.layout.fragment_add_expense) {
             saveExpense(view, tripId)
         }
 
-        view.findViewById<TextView>(R.id.btnExpenseDate).text = selectedDate.format(displayDateFormatter)
+        view.findViewById<TextView>(R.id.btnExpenseDate).text =
+            selectedDate.format(displayDateFormatter)
         view.findViewById<TextView>(R.id.btnExpenseCategory).text = selectedCategory
+
         loadTrip(view, tripId)
     }
 
     private fun loadTrip(view: View, tripId: String) {
-        view.findViewById<View>(R.id.progressAddExpense).visibility = View.VISIBLE
-        view.findViewById<View>(R.id.addExpenseForm).visibility = View.GONE
+        val progress = view.findViewById<View>(R.id.progressAddExpense)
+        val form = view.findViewById<View>(R.id.addExpenseForm)
+        val actions = view.findViewById<View>(R.id.addExpenseActions)
+
+        progress.visibility = View.VISIBLE
+        form.visibility = View.GONE
+        actions.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -84,10 +92,13 @@ class AddExpenseFragment : Fragment(R.layout.fragment_add_expense) {
 
                 val spent = expenses.sumOf { it.amount }
                 val remaining = loadedTrip.budget - spent
-                view.findViewById<TextView>(R.id.tvAddExpenseTripName).text = loadedTrip.tripName
+                view.findViewById<TextView>(R.id.tvAddExpenseTripName).text =
+                    loadedTrip.tripName
                 view.findViewById<TextView>(R.id.tvAddExpenseRemaining).text =
                     "Remaining budget · ${formatCurrency(remaining)}"
-                view.findViewById<View>(R.id.addExpenseForm).visibility = View.VISIBLE
+
+                form.visibility = View.VISIBLE
+                actions.visibility = View.VISIBLE
             } catch (exception: Exception) {
                 if (isAdded) {
                     Toast.makeText(
@@ -95,10 +106,13 @@ class AddExpenseFragment : Fragment(R.layout.fragment_add_expense) {
                         exception.message ?: "Unable to load this trip.",
                         Toast.LENGTH_LONG
                     ).show()
-                    (activity as? MainActivity)?.openExpenses()
+                    // Keep the original trip selected when returning to Expenses.
+                    (activity as? MainActivity)?.openExpenses(tripId)
                 }
             } finally {
-                if (isAdded) view.findViewById<View>(R.id.progressAddExpense).visibility = View.GONE
+                if (isAdded) {
+                    progress.visibility = View.GONE
+                }
             }
         }
     }
@@ -165,7 +179,11 @@ class AddExpenseFragment : Fragment(R.layout.fragment_add_expense) {
                     )
                 }
                 if (isAdded) {
-                    Toast.makeText(requireContext(), "Expense saved.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Expense saved.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     (activity as? MainActivity)?.openExpenses(tripId)
                 }
             } catch (exception: Exception) {
