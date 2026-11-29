@@ -6,10 +6,10 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
-import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -30,7 +30,7 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     private var searchText = ""
     private var allDestinations = listOf<DestinationRecord>()
 
-    private lateinit var destinationGrid: GridLayout
+    private lateinit var destinationGrid: LinearLayout
     private lateinit var progressExplore: ProgressBar
     private lateinit var noDestinations: TextView
     private lateinit var errorMessage: TextView
@@ -45,6 +45,7 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
         setupSearch(view)
         setupCategoryFilters(view)
+        setupSeeAll(view)
         loadDestinations()
     }
 
@@ -53,13 +54,10 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     // --------------------------------------------------
 
     private fun setupSearch(view: View) {
-
-        val searchInput =
-            view.findViewById<EditText>(R.id.etSearchDestinations)
+        val searchInput = view.findViewById<EditText>(R.id.etSearchDestinations)
 
         searchInput.addTextChangedListener(
             object : android.text.TextWatcher {
-
                 override fun beforeTextChanged(
                     s: CharSequence?,
                     start: Int,
@@ -77,9 +75,7 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
                     renderDestinations()
                 }
 
-                override fun afterTextChanged(
-                    s: android.text.Editable?
-                ) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
             }
         )
     }
@@ -89,20 +85,9 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     // --------------------------------------------------
 
     private fun setupCategoryFilters(view: View) {
-
-        val categories = listOf(
-            R.id.categoryAll to "All",
-            R.id.categoryNature to "Nature",
-            R.id.categoryCulture to "Culture",
-            R.id.categoryCity to "City"
-        )
-
-        categories.forEach { (id, category) ->
-
+        categoryViews().forEach { (id, category) ->
             view.findViewById<TextView>(id).setOnClickListener {
-
                 selectedCategory = category
-
                 updateCategoryAppearance(view)
                 renderDestinations()
             }
@@ -111,34 +96,51 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         updateCategoryAppearance(view)
     }
 
-    private fun updateCategoryAppearance(view: View) {
-
-        val categories = listOf(
+    private fun categoryViews(): List<Pair<Int, String>> {
+        return listOf(
             R.id.categoryAll to "All",
             R.id.categoryNature to "Nature",
             R.id.categoryCulture to "Culture",
             R.id.categoryCity to "City"
         )
+    }
 
-        categories.forEach { (id, category) ->
-
+    private fun updateCategoryAppearance(view: View) {
+        categoryViews().forEach { (id, category) ->
             val chip = view.findViewById<TextView>(id)
             val selected = selectedCategory == category
 
             chip.setBackgroundResource(
-                if (selected) {
-                    R.drawable.bg_filter_selected
-                } else {
-                    R.drawable.bg_filter_unselected
-                }
+                if (selected) R.drawable.bg_filter_selected
+                else R.drawable.bg_filter_unselected
             )
 
             chip.setTextColor(
-                if (selected) {
-                    Color.WHITE
-                } else {
-                    Color.rgb(36, 91, 85)
-                }
+                if (selected) Color.WHITE else Color.rgb(36, 91, 85)
+            )
+            chip.setTypeface(
+                null,
+                if (selected) Typeface.BOLD else Typeface.NORMAL
+            )
+        }
+    }
+
+    // --------------------------------------------------
+    // SEE ALL — RESET SEARCH AND CATEGORY FILTERS
+    // --------------------------------------------------
+
+    private fun setupSeeAll(view: View) {
+        view.findViewById<TextView>(R.id.tvSeeAllDestinations).setOnClickListener {
+            selectedCategory = "All"
+            searchText = ""
+
+            view.findViewById<EditText>(R.id.etSearchDestinations).text.clear()
+            updateCategoryAppearance(view)
+            renderDestinations()
+
+            view.findViewById<ScrollView>(R.id.scrollExplore).smoothScrollTo(
+                0,
+                view.findViewById<LinearLayout>(R.id.destinationGrid).top
             )
         }
     }
@@ -148,36 +150,24 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     // --------------------------------------------------
 
     private fun loadDestinations() {
-
         progressExplore.visibility = View.VISIBLE
         errorMessage.visibility = View.GONE
         noDestinations.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
-
             try {
-
                 val destinations = withContext(Dispatchers.IO) {
                     repository.getActiveDestinations()
                 }
 
                 allDestinations = destinations
-
                 renderDestinations()
-
-            } catch (exception: Exception) {
-
+            } catch (_: Exception) {
                 destinationGrid.removeAllViews()
-
                 noDestinations.visibility = View.GONE
-
-                errorMessage.text =
-                    "Unable to load destinations. Please try again."
-
+                errorMessage.text = "Unable to load destinations. Please try again."
                 errorMessage.visibility = View.VISIBLE
-
             } finally {
-
                 progressExplore.visibility = View.GONE
             }
         }
@@ -188,103 +178,94 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     // --------------------------------------------------
 
     private fun renderDestinations() {
-
         if (!isAdded || !::destinationGrid.isInitialized) return
 
         destinationGrid.removeAllViews()
 
         val filteredDestinations = allDestinations.filter { destination ->
-
             val matchesCategory =
                 selectedCategory == "All" ||
-                        destination.category.equals(
-                            selectedCategory,
-                            ignoreCase = true
-                        )
+                    destination.category.equals(selectedCategory, ignoreCase = true)
 
             val matchesSearch =
-                destination.name.contains(
-                    searchText,
-                    ignoreCase = true
-                ) ||
-                        destination.country.contains(
-                            searchText,
-                            ignoreCase = true
-                        )
+                destination.name.contains(searchText, ignoreCase = true) ||
+                    destination.country.contains(searchText, ignoreCase = true) ||
+                    destination.description.orEmpty().contains(searchText, ignoreCase = true)
 
             matchesCategory && matchesSearch
         }
 
         noDestinations.visibility =
-            if (filteredDestinations.isEmpty()) {
-                View.VISIBLE
-            } else {
-                View.GONE
+            if (filteredDestinations.isEmpty()) View.VISIBLE else View.GONE
+
+        filteredDestinations.chunked(2).forEach { destinationsInRow ->
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = dp(20)
+                }
             }
 
-        filteredDestinations.forEachIndexed { index, destination ->
+            val firstCard = createDestinationCard(destinationsInRow[0])
+            (firstCard.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(12)
+            row.addView(firstCard)
 
-            destinationGrid.addView(
-                createDestinationCard(destination, index)
-            )
+            if (destinationsInRow.size == 2) {
+                row.addView(createDestinationCard(destinationsInRow[1]))
+            } else {
+                // Keep a single final card aligned to the first column.
+                row.addView(
+                    View(requireContext()),
+                    LinearLayout.LayoutParams(0, dp(178), 1f)
+                )
+            }
+
+            destinationGrid.addView(row)
         }
     }
 
     // --------------------------------------------------
-    // CREATE DESTINATION CARD
+    // CREATE A FIGMA-SIZED DESTINATION CARD
     // --------------------------------------------------
 
-    private fun createDestinationCard(
-        destination: DestinationRecord,
-        index: Int
-    ): View {
-
+    private fun createDestinationCard(destination: DestinationRecord): LinearLayout {
         val context = requireContext()
 
         val card = LinearLayout(context).apply {
-
             orientation = LinearLayout.VERTICAL
-
-            setPadding(
-                dp(9),
-                dp(9),
-                dp(9),
-                dp(11)
-            )
-
+            layoutParams = LinearLayout.LayoutParams(0, dp(178), 1f)
+            setPadding(dp(8), dp(8), dp(8), dp(6))
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
-                cornerRadius = dp(16).toFloat()
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(228, 220, 236))
             }
-
             clipToOutline = true
-            elevation = dp(2).toFloat()
+            elevation = dp(1).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = "${destination.name}, ${destination.country}"
         }
 
-        // Destination image
         val image = ImageView(context).apply {
-
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(112)
+                dp(104)
             )
-
             scaleType = ImageView.ScaleType.CENTER_CROP
-
-            contentDescription =
-                "${destination.name}, ${destination.country}"
-
+            contentDescription = "${destination.name} destination image"
             background = GradientDrawable().apply {
                 setColor(Color.rgb(232, 229, 238))
-                cornerRadius = dp(11).toFloat()
+                cornerRadius = dp(13).toFloat()
             }
-
             clipToOutline = true
 
             destination.imageUrl
                 ?.takeIf { it.isNotBlank() }
                 ?.let { imageUrl ->
-
                     load(imageUrl) {
                         crossfade(true)
                         placeholder(android.R.color.darker_gray)
@@ -293,90 +274,70 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
                 }
         }
 
-        // Destination name
-        val name = TextView(context).apply {
-
-            text = destination.name
-
-            setTextColor(Color.rgb(36, 91, 85))
-
-            textSize = 15f
-
-            setTypeface(typeface, Typeface.BOLD)
-
-            maxLines = 1
-
-            ellipsize =
-                android.text.TextUtils.TruncateAt.END
-
-            setPadding(0, dp(9), 0, 0)
-        }
-
-        // Destination country
-        val country = TextView(context).apply {
-
-            text = destination.country
-
-            setTextColor(Color.rgb(133, 128, 146))
-
-            textSize = 12f
-
-            maxLines = 1
-
-            ellipsize =
-                android.text.TextUtils.TruncateAt.END
-
-            setPadding(0, dp(3), 0, 0)
-        }
-
-        // Destination category
         val category = TextView(context).apply {
-
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(12)
+            ).apply {
+                topMargin = dp(6)
+            }
             text = destination.category.uppercase()
-
             setTextColor(Color.rgb(75, 126, 117))
-
-            textSize = 10f
-
+            textSize = 9f
+            letterSpacing = 0.06f
             setTypeface(typeface, Typeface.BOLD)
-
-            setPadding(0, dp(7), 0, 0)
+            includeFontPadding = false
+            maxLines = 1
         }
 
-        // Add card components
+        val titleText = if (destination.name.contains(destination.country, ignoreCase = true)) {
+            destination.name
+        } else {
+            "${destination.name}, ${destination.country}"
+        }
+
+        val name = TextView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(18)
+            ).apply {
+                topMargin = dp(5)
+            }
+            text = titleText
+            setTextColor(Color.rgb(36, 91, 85))
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            includeFontPadding = false
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+
+        val description = TextView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(12)
+            ).apply {
+                topMargin = dp(3)
+            }
+            text = destination.description
+                ?.replace(Regex("\\s+"), " ")
+                ?.trim()
+                .orEmpty()
+            setTextColor(Color.rgb(133, 130, 146))
+            textSize = 9f
+            includeFontPadding = false
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+
         card.addView(image)
-        card.addView(name)
-        card.addView(country)
         card.addView(category)
+        card.addView(name)
+        card.addView(description)
 
-        // Open destination details when card is selected
         card.setOnClickListener {
-
-            (activity as? MainActivity)
-                ?.openDestinationDetails(destination.id)
+            (activity as? MainActivity)?.openDestinationDetails(destination.id)
         }
-
-        // Two-column grid positioning
-        val column = index % 2
-
-        val params = GridLayout.LayoutParams(
-            GridLayout.spec(index / 2),
-            GridLayout.spec(column, 1f)
-        ).apply {
-
-            width = 0
-
-            height = GridLayout.LayoutParams.WRAP_CONTENT
-
-            setMargins(
-                dp(5),
-                dp(6),
-                dp(5),
-                dp(10)
-            )
-        }
-
-        card.layoutParams = params
 
         return card
     }
@@ -386,9 +347,6 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     // --------------------------------------------------
 
     private fun dp(value: Int): Int {
-
-        return (
-                value * resources.displayMetrics.density
-                ).toInt()
+        return (value * resources.displayMetrics.density).toInt()
     }
 }
